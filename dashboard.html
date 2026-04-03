@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Key Page Book Shop – Dashboard</title>
+  <meta name="description" content="Sales analytics and reporting dashboard for Key Page Book Shop." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-left">
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <span class="logo-text">Key Page Book Shop</span>
+    </div>
+    <span class="page-title">/ <span>Dashboard</span></span>
+  </div>
+  <div class="nav-right">
+    <a href="index.html" class="back-btn">← Back to POS</a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="dash-main">
+
+  <!-- Period Selector -->
+  <div class="period-bar">
+    <h1>Sales Overview</h1>
+    <div class="period-tabs">
+      <button class="period-tab active" data-period="today" onclick="setPeriod('today')">Today</button>
+      <button class="period-tab" data-period="week" onclick="setPeriod('week')">This Week</button>
+      <button class="period-tab" data-period="month" onclick="setPeriod('month')">This Month</button>
+      <button class="period-tab" data-period="all" onclick="setPeriod('all')">All Time</button>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card" style="--kpi-color:rgba(108,99,255,0.3)">
+      <div class="kpi-top">
+        <span class="kpi-label">Total Revenue</span>
+        <span class="kpi-icon">💰</span>
+      </div>
+      <div class="kpi-value" id="kpiRevenue">₹0</div>
+      <div class="kpi-sub" id="kpiRevenueSub">Loading…</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color:rgba(34,197,94,0.3)">
+      <div class="kpi-top">
+        <span class="kpi-label">Orders</span>
+        <span class="kpi-icon">🧾</span>
+      </div>
+      <div class="kpi-value" id="kpiOrders">0</div>
+      <div class="kpi-sub" id="kpiOrdersSub">Loading…</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color:rgba(249,115,22,0.3)">
+      <div class="kpi-top">
+        <span class="kpi-label">Avg. Order Value</span>
+        <span class="kpi-icon">📈</span>
+      </div>
+      <div class="kpi-value" id="kpiAOV">₹0</div>
+      <div class="kpi-sub" id="kpiAOVSub">Loading…</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color:rgba(234,179,8,0.3)">
+      <div class="kpi-top">
+        <span class="kpi-label">Items Sold</span>
+        <span class="kpi-icon">📦</span>
+      </div>
+      <div class="kpi-value" id="kpiItems">0</div>
+      <div class="kpi-sub" id="kpiItemsSub">Loading…</div>
+    </div>
+    <div class="kpi-card" style="--kpi-color:rgba(239,68,68,0.3)">
+      <div class="kpi-top">
+        <span class="kpi-label">Tax Collected</span>
+        <span class="kpi-icon">🏦</span>
+      </div>
+      <div class="kpi-value" id="kpiTax">₹0</div>
+      <div class="kpi-sub">18% GST total</div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="charts-row">
+    <!-- Bar Chart: Revenue by day -->
+    <div class="chart-card">
+      <div class="chart-card-head">
+        <div>
+          <div class="chart-card-title">Revenue Trend</div>
+          <div class="chart-card-sub" id="barChartSub">Last 7 days</div>
+        </div>
+      </div>
+      <div class="bar-chart" id="barChart"></div>
+    </div>
+
+    <!-- Donut: Payment Methods -->
+    <div class="chart-card">
+      <div class="chart-card-head">
+        <div>
+          <div class="chart-card-title">Payment Methods</div>
+          <div class="chart-card-sub">Distribution</div>
+        </div>
+      </div>
+      <div class="donut-wrap">
+        <div class="donut-chart">
+          <svg width="130" height="130" viewBox="0 0 130 130">
+            <circle cx="65" cy="65" r="50" fill="none" stroke="#1c2133" stroke-width="20"/>
+            <circle id="donutCash" cx="65" cy="65" r="50" fill="none" stroke="#6c63ff" stroke-width="20"
+              stroke-dasharray="314" stroke-dashoffset="314"/>
+            <circle id="donutCard" cx="65" cy="65" r="50" fill="none" stroke="#22c55e" stroke-width="20"
+              stroke-dasharray="314" stroke-dashoffset="314"/>
+            <circle id="donutUpi" cx="65" cy="65" r="50" fill="none" stroke="#f97316" stroke-width="20"
+              stroke-dasharray="314" stroke-dashoffset="314"/>
+          </svg>
+          <div class="donut-center">
+            <span class="donut-center-val" id="donutTotal">0</span>
+            <span class="donut-center-lbl">orders</span>
+          </div>
+        </div>
+        <div class="donut-legend">
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#6c63ff"></div>
+            <span class="legend-name">💵 Cash</span>
+            <span class="legend-pct" id="lgCash">0%</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#22c55e"></div>
+            <span class="legend-name">💳 Card</span>
+            <span class="legend-pct" id="lgCard">0%</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#f97316"></div>
+            <span class="legend-name">📲 UPI</span>
+            <span class="legend-pct" id="lgUpi">0%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tables: Top Products + Recent Transactions -->
+  <div class="tables-row">
+
+    <!-- Top Products -->
+    <div class="table-card">
+      <div class="table-card-head">
+        <span class="table-card-title">🏆 Top Selling Products</span>
+      </div>
+      <table class="tbl">
+        <thead>
+          <tr><th>#</th><th>Product</th><th>Qty Sold</th><th>Revenue</th></tr>
+        </thead>
+        <tbody id="topProductsBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="table-card">
+      <div class="table-card-head">
+        <span class="table-card-title">🧾 Recent Transactions</span>
+      </div>
+      <table class="tbl">
+        <thead>
+          <tr><th>Receipt</th><th>Time</th><th>Total</th><th>Method</th></tr>
+        </thead>
+        <tbody id="recentTxBody"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+</main>
+
+<script src="dashboard.js"></script>
+</body>
+</html>

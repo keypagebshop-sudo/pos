@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Key Page Book Shop – POS System</title>
+  <meta name="description" content="A modern, fast and beautiful Point of Sale system for your shop." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ===== TOP NAVBAR ===== -->
+<nav class="navbar" id="navbar">
+  <div class="nav-left">
+    <div class="logo">
+      <span class="logo-icon">⚡</span>
+      <span class="logo-text">Key Page Book Shop</span>
+    </div>
+    <div class="store-info">
+      <span class="store-name" id="storeName">Key Page Book Shop</span>
+      <span class="store-date" id="currentDate"></span>
+    </div>
+  </div>
+  <div class="nav-center">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search products, scan barcode…" autocomplete="off" />
+      <kbd>⌘K</kbd>
+    </div>
+  </div>
+  <div class="nav-right">
+    <button class="nav-btn" id="dashboardBtn" onclick="window.location='dashboard.html'" title="Dashboard">
+      📊 <span>Dashboard</span>
+    </button>
+    <button class="nav-btn" id="inventoryBtn" onclick="openInventory()" title="Inventory">
+      📦 <span>Inventory</span>
+    </button>
+    <button class="nav-btn" id="backupBtn" onclick="downloadDataBackup()" title="Download Backup">
+      💾 <span>Backup</span>
+    </button>
+    <div class="cashier-chip">
+      <div class="cashier-avatar">A</div>
+      <span>Admin</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== MAIN LAYOUT ===== -->
+<div class="pos-layout">
+
+  <!-- ===== LEFT: PRODUCTS PANEL ===== -->
+  <aside class="products-panel" id="productsPanel">
+
+    <!-- Category Tabs -->
+    <div class="category-sidebar" id="categoryBar">
+      <button class="cat-btn active" data-cat="all" onclick="filterCategory('all')">
+        <span>📖</span> All
+      </button>
+      <button class="cat-btn" data-cat="school" onclick="filterCategory('school')">
+        <span>📗</span> School
+      </button>
+      <button class="cat-btn" data-cat="stationary" onclick="filterCategory('stationary')">
+        <span>✏️</span> Stationery
+      </button>
+      <button class="cat-btn" data-cat="novels" onclick="filterCategory('novels')">
+        <span>📕</span> Novels
+      </button>
+      <button class="cat-btn" data-cat="children" onclick="filterCategory('children')">
+        <span>🧸</span> Children
+      </button>
+      <button class="cat-btn" data-cat="office" onclick="filterCategory('office')">
+        <span>📎</span> Office
+      </button>
+      <button class="cat-btn" data-cat="other" onclick="filterCategory('other')">
+        <span>🎁</span> Other
+      </button>
+    </div>
+
+    <!-- Product Grid -->
+    <div class="products-grid" id="productsGrid"></div>
+
+    <!-- Quick Add floating -->
+    <button class="fab-add" id="fabAdd" onclick="openAddProduct()" title="Add Product">＋</button>
+  </aside>
+
+  <!-- ===== RIGHT: CART PANEL ===== -->
+  <section class="cart-panel" id="cartPanel">
+    <div class="cart-header">
+      <h2 class="cart-title">Current Order</h2>
+      <div class="cart-actions">
+        <button class="cart-action-btn" id="holdBtn" onclick="holdOrder()" title="Hold Order">⏸ Hold</button>
+        <button class="cart-action-btn danger" onclick="clearCart()" title="Clear Cart">🗑 Clear</button>
+      </div>
+    </div>
+
+    <!-- Held Orders -->
+    <div class="held-orders" id="heldOrders" style="display:none">
+      <p class="held-label">Held Orders</p>
+      <div class="held-list" id="heldList"></div>
+    </div>
+
+    <!-- Cart Items -->
+    <div class="cart-items" id="cartItems">
+      <div class="cart-empty" id="cartEmpty">
+        <div class="empty-icon">🛒</div>
+        <p>Cart is empty</p>
+        <span>Click a product to add it</span>
+      </div>
+    </div>
+
+    <!-- Customer -->
+    <div class="customer-row">
+      <span class="row-label">👤 Customer</span>
+      <select id="customerSelect" class="customer-select">
+        <option value="">Walk-in Customer</option>
+        <option value="c1">Alice Johnson</option>
+        <option value="c2">Bob Smith</option>
+        <option value="c3">Carol Williams</option>
+        <option value="c4">David Brown</option>
+      </select>
+    </div>
+
+    <!-- Discount -->
+    <div class="discount-row">
+      <span class="row-label">🏷 Discount</span>
+      <div class="discount-input-wrap">
+        <input type="number" id="discountInput" min="0" max="100" placeholder="0" oninput="recalculate()" />
+        <span class="discount-type" id="discountType" onclick="toggleDiscountType()">%</span>
+      </div>
+    </div>
+
+    <!-- Totals -->
+    <div class="totals-block">
+      <div class="total-row">
+        <span>Subtotal</span>
+        <span id="subtotal">LKR 0.00</span>
+      </div>
+      <div class="total-row discount-line" id="discountLine" style="display:none">
+        <span>Discount</span>
+        <span id="discountAmount" class="green">−LKR 0.00</span>
+      </div>
+
+      <div class="total-row grand">
+        <span>Total</span>
+        <span id="grandTotal">LKR 0.00</span>
+      </div>
+    </div>
+
+    <!-- Payment Methods -->
+    <div class="payment-methods">
+      <button class="pay-btn active" id="pay-cash" data-method="cash" onclick="selectPayment('cash')">
+        💵 Cash
+      </button>
+      <button class="pay-btn" id="pay-card" data-method="card" onclick="selectPayment('card')">
+        💳 Card
+      </button>
+      <button class="pay-btn" id="pay-upi" data-method="upi" onclick="selectPayment('upi')">
+        📲 UPI
+      </button>
+    </div>
+
+    <!-- Cash Tendered (for cash payments) -->
+    <div class="cash-input-area" id="cashInputRow">
+      <div class="cash-input-row">
+        <span class="row-label">💰 Tendered</span>
+        <input type="number" id="cashTendered" placeholder="0.00" oninput="calcChange()" />
+      </div>
+    </div>
+    <div class="change-banner" id="changeLabel" style="display:none"></div>
+
+    <!-- Checkout Button -->
+    <button class="checkout-btn" id="checkoutBtn" onclick="processPayment()">
+      <span class="btn-icon">✅</span>
+      <span class="btn-text">Charge LKR <span id="chargeTotalDisplay">0.00</span></span>
+      <span class="btn-shortcut">Enter</span>
+    </button>
+  </section>
+</div>
+
+<!-- ===== RECEIPT MODAL ===== -->
+<div class="modal-overlay" id="receiptModal" style="display:none" onclick="closeModal(event)">
+  <div class="modal receipt-modal" id="receiptContent">
+
+    <!-- Header -->
+    <div class="rb-header">
+      <div class="rb-brand" id="receiptStoreName">Key Page Book Shop</div>
+      <div class="rb-addr">Key Page Book Shop · Ph: 9876543210</div>
+      <div class="rb-meta-row">
+        <span id="receiptDate"><b>Date:</b> -</span>
+        <span id="receiptNo"><b>Invoice #:</b> -</span>
+      </div>
+    </div>
+
+    <!-- Dashed Rule -->
+    <div class="rb-rule"></div>
+
+    <!-- Items Table -->
+    <table class="rb-table">
+      <thead>
+        <tr>
+          <th class="col-item">ITEM</th>
+          <th class="col-qty">QTY</th>
+          <th class="col-rate">RATE</th>
+          <th class="col-amt">AMOUNT</th>
+        </tr>
+      </thead>
+      <tbody id="receiptBody"></tbody>
+    </table>
+
+    <!-- Dashed Rule -->
+    <div class="rb-rule"></div>
+
+    <!-- Totals -->
+    <div class="rb-totals" id="receiptTotals"></div>
+
+    <!-- Dashed Rule -->
+    <div class="rb-rule"></div>
+
+    <!-- Payment Info -->
+    <div class="rb-payment" id="receiptPayment"></div>
+
+    <!-- Footer -->
+    <div class="rb-rule"></div>
+    <div class="rb-footer">
+      <p>★ Thank you for your purchase! ★</p>
+      <p class="rb-visit">Please visit again</p>
+      <div class="rb-barcode" id="receiptBarcode"></div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="receipt-actions">
+      <button class="receipt-btn" onclick="printReceipt()">🖨 Print</button>
+      <button class="receipt-btn wa-btn" onclick="sendReceiptToWhatsApp()">📲 WhatsApp</button>
+      <button class="receipt-btn highlight" id="saveImgBtn" onclick="saveReceiptAsImage()">📷 Image</button>
+      <button class="receipt-btn pdf-btn" id="savePdfBtn" onclick="saveReceiptAsPDF()">📄 PDF</button>
+      <button class="receipt-btn danger" onclick="closeReceipt()">✕ Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADD PRODUCT MODAL ===== -->
+<div class="modal-overlay" id="addProductModal" style="display:none" onclick="closeModal(event)">
+  <div class="modal form-modal">
+    <div class="modal-head">
+      <h3 id="addModalTitle">Add New Product</h3>
+      <button class="modal-close" onclick="closeAddProduct()">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Product Name *</label>
+        <input type="text" id="pName" placeholder="e.g. Coca Cola 500ml" />
+      </div>
+      <div class="form-group">
+        <label>Category *</label>
+        <select id="pCategory">
+          <option value="school">School</option>
+          <option value="stationary">Stationery</option>
+          <option value="novels">Novels</option>
+          <option value="children">Children</option>
+          <option value="office">Office Supplies</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Price (LKR ) *</label>
+        <input type="number" id="pPrice" min="0" placeholder="0.00" />
+      </div>
+      <div class="form-group">
+        <label>Stock Quantity</label>
+        <input type="number" id="pStock" min="0" placeholder="100" />
+      </div>
+      <div class="form-group">
+        <label>Barcode / SKU</label>
+        <input type="text" id="pBarcode" placeholder="e.g. 8901234567890" />
+      </div>
+      <div class="form-group">
+        <label>Emoji Icon</label>
+        <input type="text" id="pEmoji" maxlength="2" placeholder="🛍" />
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="form-btn cancel" onclick="closeAddProduct()">Cancel</button>
+      <button class="form-btn submit" id="saveProductBtn" onclick="saveProduct()">Save Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== INVENTORY MODAL ===== -->
+<div class="modal-overlay" id="inventoryModal" style="display:none" onclick="closeModal(event)">
+  <div class="modal inventory-modal">
+    <div class="modal-head">
+      <h3>📦 Inventory Management</h3>
+      <button class="modal-close" onclick="closeInventory()">✕</button>
+    </div>
+    <div class="inv-search">
+      <input type="text" id="invSearch" placeholder="🔍 Search inventory…" oninput="renderInventory()" />
+      <button class="form-btn submit small" onclick="openAddProduct()">＋ Add Product</button>
+    </div>
+    <div class="inv-table-wrap">
+      <table class="inv-table" id="inventoryTable">
+        <thead>
+          <tr>
+            <th>Icon</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="inventoryBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== NOTIFICATION TOAST ===== -->
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
